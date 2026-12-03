@@ -1,0 +1,16 @@
+.venv/
+.venv-1/
+__pycache__/
+*.pyc
+node_modules/
+.env
+.venv/
+.venv-1/
+__pycache__/
+*.pyc
+node_modules/
+.env
+dataset/
+dataset_small/
+
+dataset_small.zip
