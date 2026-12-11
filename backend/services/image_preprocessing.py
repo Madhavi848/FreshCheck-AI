@@ -1,6 +1,7 @@
 """Image validation and preprocessing utilities for CNN inference."""
 
 import io
+import cv2
 from pathlib import Path
 import numpy as np
 from PIL import Image, UnidentifiedImageError
@@ -75,3 +76,47 @@ def validate_and_preprocess_image(
         preprocessed_shape=list(batched_tensor.shape),
     )
     return batched_tensor, metadata
+
+def validate_and_load_rgb_image(
+    raw_bytes: bytes,
+    filename: str,
+    content_type: str,
+    settings: Settings,
+) -> tuple[np.ndarray, ImageMetadata]:
+
+    if not raw_bytes:
+        raise ImageValidationError("Uploaded file is empty.")
+
+    if len(raw_bytes) > settings.max_file_size_bytes:
+        raise ImageValidationError("Uploaded file exceeds the size limit.")
+
+    suffix = Path(filename or "").suffix.lower()
+
+    if suffix and suffix not in settings.allowed_extensions:
+        raise ImageValidationError("Unsupported image extension.")
+
+    if content_type and content_type not in settings.allowed_mime_types:
+        if content_type != "application/octet-stream" or not suffix:
+            raise ImageValidationError("Unsupported image content type.")
+
+    image_buffer = np.frombuffer(raw_bytes, dtype=np.uint8)
+    bgr_image = cv2.imdecode(image_buffer, cv2.IMREAD_COLOR)
+
+    if bgr_image is None:
+        raise ImageValidationError("Uploaded file is not a valid image.")
+
+    original_height, original_width = bgr_image.shape[:2]
+    rgb_image = cv2.cvtColor(bgr_image, cv2.COLOR_BGR2RGB)
+    rgb_image = cv2.resize(rgb_image, (128, 128))
+
+    metadata = ImageMetadata(
+        filename=filename or "uploaded_image",
+        content_type=content_type or "unknown",
+        file_size_bytes=len(raw_bytes),
+        original_width=original_width,
+        original_height=original_height,
+        original_mode="RGB",
+        preprocessed_shape=list(rgb_image.shape),
+    )
+
+    return rgb_image, metadata

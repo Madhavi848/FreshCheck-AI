@@ -8,9 +8,9 @@ from backend.config import settings
 from backend.schemas import PredictionResponse
 from backend.services.image_preprocessing import (
     ImageValidationError,
-    validate_and_preprocess_image,
+    validate_and_load_rgb_image,
 )
-from backend.services.ml_service import create_ml_service
+from backend.services.traditional_ml_service import RandomForestService
 
 
 async def health_check(request: Request) -> JSONResponse:
@@ -36,7 +36,7 @@ async def get_model_status(request: Request) -> JSONResponse:
 
 async def reload_model(request: Request) -> JSONResponse:
     """Re-check model artifact paths and reload the ML service without restarting."""
-    ml_service = create_ml_service(settings)
+    ml_service = RandomForestService()
     request.app.state.ml_service = ml_service
     status_payload = ml_service.get_status().to_dict()
     return JSONResponse(status_payload)
@@ -88,7 +88,7 @@ async def predict_image(request: Request) -> JSONResponse:
     file_content_type = getattr(upload, "content_type", "") or ""
 
     try:
-        tensor, metadata = validate_and_preprocess_image(
+        rgb_image, metadata = validate_and_load_rgb_image(
             raw_bytes=raw_bytes,
             filename=filename,
             content_type=file_content_type,
@@ -112,7 +112,7 @@ async def predict_image(request: Request) -> JSONResponse:
 
     ml_service = request.app.state.ml_service
     try:
-        http_status, payload = ml_service.predict(tensor, metadata)
+        http_status, payload = ml_service.predict(rgb_image, metadata)
         return JSONResponse(payload.to_dict(), status_code=http_status)
     except Exception as exc:  # noqa: BLE001
         status_obj = ml_service.get_status()

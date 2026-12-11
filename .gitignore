@@ -14,3 +14,7 @@ dataset/
 dataset_small/
 
 dataset_small.zip
+
+models/svm.joblib
+
+models/svm.joblib

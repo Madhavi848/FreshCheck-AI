@@ -12,7 +12,7 @@ from starlette.staticfiles import StaticFiles
 
 from backend.config import FRONTEND_DIR, settings
 from backend.routes.api import api_routes
-from backend.services.ml_service import create_ml_service
+from backend.services.traditional_ml_service import RandomForestService
 
 BUILD_DIR = FRONTEND_DIR
 
@@ -23,9 +23,8 @@ logging.basicConfig(
 
 @asynccontextmanager
 async def lifespan(app: Starlette):
-    app.state.ml_service = create_ml_service(settings)
+    app.state.ml_service = RandomForestService()
     yield
-
 async def serve_index(_request):
     return FileResponse(BUILD_DIR / "index.html")
 
@@ -47,7 +46,7 @@ def create_app() -> Starlette:
     ]
 
     app = Starlette(debug=False, routes=routes, middleware=middleware, lifespan=lifespan)
-    app.state.ml_service = create_ml_service(settings)
+    app.state.ml_service = RandomForestService()
     return app
 
 app = create_app()

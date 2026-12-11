@@ -8,6 +8,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 MODELS_DIR = BASE_DIR / "models"
 FRONTEND_DIR = BASE_DIR / "frontend" / "dist"
 
+RANDOM_FOREST_MODEL_PATH = MODELS_DIR / "random_forest.joblib"
+SVM_MODEL_PATH = MODELS_DIR / "svm.joblib"
 
 @dataclass(frozen=True)
 class Settings:

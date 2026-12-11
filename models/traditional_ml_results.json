@@ -1,0 +1,10 @@
+{
+    "SVM": {
+        "accuracy": 0.7926,
+        "model_file": "svm.joblib"
+    },
+    "Random Forest": {
+        "accuracy": 0.8685,
+        "model_file": "random_forest.joblib"
+    }
+}
